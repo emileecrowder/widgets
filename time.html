@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;font-family:'DM Sans',system-ui,sans-serif;overflow:hidden}
+.tile{margin:4px;border-radius:22px;padding:14px 14px 12px;position:relative;min-height:136px;display:flex;flex-direction:column;justify-content:space-between}
+.zone{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;opacity:.85}
+.time{font-family:'Instrument Serif',serif;font-size:40px;line-height:1;margin-top:6px;letter-spacing:-.01em;white-space:nowrap}
+.time small{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;margin-left:3px;letter-spacing:.04em}
+.city{font-family:'Instrument Serif',serif;font-style:italic;font-size:19px;-webkit-text-stroke:.3px currentColor}
+.meta{font-size:11px;opacity:.8;margin-top:2px}
+svg{position:absolute;top:12px;right:12px;width:22px;height:22px}
+.here{outline:2px dashed currentColor;outline-offset:-6px}
+@media (max-width:150px){.time{font-size:32px}.city{font-size:16px}.tile{padding:12px 10px 10px}}
+</style></head><body><div id="t"></div>
+<script>
+const Z={
+ pacific:{tz:'America/Los_Angeles',zone:'pacific',city:'los angeles',bg:'#FCEAE1',fg:'#9A3A12',sun:'#EF7A44'},
+ mountain:{tz:'America/Denver',zone:'mountain',city:'salt lake city',bg:'#FFE7F0',fg:'#A3245A',sun:'#FF87B4'},
+ central:{tz:'America/Chicago',zone:'central',city:'dallas',bg:'#F1E8F1',fg:'#77204A',sun:'#C9A3CC'},
+ eastern:{tz:'America/New_York',zone:'eastern',city:'new york',bg:'#E5EDF7',fg:'#2F5E8C',sun:'#9DB9DD'},
+ madrid:{tz:'Europe/Madrid',zone:'madrid',city:'madrid',bg:'#E4EFDE',fg:'#2B5C47',sun:'#94BE7E'}};
+const z=Z[new URLSearchParams(location.search).get('z')]||Z.central;
+const sun=c=>{let r='';for(let i=0;i<12;i++){const a=i*Math.PI/6;r+='<line x1="'+(12+Math.cos(a)*7.5)+'" y1="'+(12+Math.sin(a)*7.5)+'" x2="'+(12+Math.cos(a)*11)+'" y2="'+(12+Math.sin(a)*11)+'" stroke="'+c+'" stroke-width="2" stroke-linecap="round"/>'}return '<svg viewBox="0 0 24 24">'+r+'<circle cx="12" cy="12" r="5.5" fill="'+c+'"/></svg>'};
+const moon=c=>'<svg viewBox="0 0 24 24"><path d="M17 15.5A7 7 0 0 1 9.5 5a7.5 7.5 0 1 0 7.5 10.5z" fill="'+c+'"/></svg>';
+function draw(){const d=new Date();const here=Intl.DateTimeFormat().resolvedOptions().timeZone;
+ const o={};new Intl.DateTimeFormat('en-US',{timeZone:z.tz,hour:'numeric',minute:'2-digit',hour12:true,weekday:'short'}).formatToParts(d).forEach(p=>o[p.type]=p.value);
+ const h24=+new Intl.DateTimeFormat('en-US',{timeZone:z.tz,hour:'numeric',hourCycle:'h23'}).format(d);
+ const off=Math.round((new Date(d.toLocaleString('en-US',{timeZone:z.tz}))-new Date(d.toLocaleString('en-US',{timeZone:here})))/36e5);
+ const rel=z.tz===here?'you are here':(off===0?'same time':(off>0?'+':'')+off+'h from you');
+ document.getElementById('t').innerHTML='<div class="tile '+(z.tz===here?'here':'')+'" style="background:'+z.bg+';color:'+z.fg+'">'+(h24>=7&&h24<19?sun(z.sun):moon(z.sun))+
+ '<div><div class="zone">'+z.zone+'</div><div class="time">'+o.hour+':'+o.minute+'<small>'+(o.dayPeriod||'').toLowerCase()+'</small></div></div>'+
+ '<div><div class="city">'+z.city+'</div><div class="meta">'+o.weekday.toLowerCase()+' · '+rel+'</div></div></div>'}
+draw();setInterval(draw,15000);
+</script></body></html>
