@@ -1,0 +1,83 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;font-family:'DM Sans',system-ui,sans-serif;overflow:hidden}
+.card{margin:4px;border-radius:24px;background:#FFE7F0;color:#A3245A;padding:18px 20px 16px;min-height:200px;display:flex;flex-direction:column;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center}
+.lab{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
+button{font:600 11px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:lowercase;color:#A3245A;background:#fff;border:0;border-radius:99px;padding:6px 12px;cursor:pointer}
+button:hover{background:#FF87B4;color:#fff}
+.word{font-family:'Instrument Serif',serif;font-style:italic;font-size:46px;line-height:1.05;margin-top:12px;-webkit-text-stroke:.8px #A3245A}
+.type{font-size:11px;opacity:.7;margin-left:6px;font-style:normal;-webkit-text-stroke:0;font-family:'DM Sans',sans-serif;letter-spacing:.06em}
+.mean{font-size:15px;margin-top:4px;color:#5c2440}
+.ex{margin-top:auto;padding-top:12px;border-top:1.5px dashed #FF87B4;font-size:13.5px;color:#5c2440}
+.ex b{font-weight:600;color:#A3245A}
+.ex i{display:block;opacity:.75;margin-top:2px}
+@media (max-width:380px){.card{padding:14px}.word{font-size:34px}.type{display:block;margin:2px 0 0}.top{flex-wrap:wrap;gap:6px}}
+</style></head><body>
+<div class="card"><div class="top"><span class="lab" id="lab">palabra del día</span><button id="nx">otra →</button></div>
+<div class="word" id="w"></div><div class="mean" id="m"></div><div class="ex" id="e"></div></div>
+<script>
+const W=[
+["madrugar","verb","to get up early","Mañana tengo que madrugar para ir al gimnasio.","Tomorrow I have to get up early to go to the gym."],
+["el piso","noun","apartment (in Spain)","Estamos buscando un piso cerca del Retiro.","We're looking for an apartment near Retiro."],
+["vale","expression","okay / sounds good","—¿Quedamos a las ocho? —Vale.","—Shall we meet at eight? —Okay."],
+["quedar","verb","to meet up (with friends)","¿Quedamos para tomar un café?","Want to meet up for a coffee?"],
+["la sobremesa","noun","lingering at the table after a meal","La sobremesa duró tres horas.","The after-meal chat lasted three hours."],
+["el paseo","noun","a stroll / a walk","Damos un paseo con Potato cada tarde.","We take a walk with Potato every afternoon."],
+["apetecer","verb","to feel like (doing something)","¿Te apetece ir al cine?","Do you feel like going to the movies?"],
+["el barrio","noun","neighborhood","Me encanta este barrio.","I love this neighborhood."],
+["tranquilo/a","adjective","calm, relaxed","Hoy es un día tranquilo.","Today is a calm day."],
+["la terraza","noun","outdoor seating area / patio","Vamos a sentarnos en la terraza.","Let's sit out on the patio."],
+["echar de menos","expression","to miss (someone/something)","Echo de menos a mi familia.","I miss my family."],
+["el empadronamiento","noun","registering your address with the city","Necesito pedir cita para el empadronamiento.","I need to book an appointment to register my address."],
+["la cita","noun","appointment","Tengo una cita a las once.","I have an appointment at eleven."],
+["guay","adjective","cool (Spain slang)","¡Qué guay tu bolso!","Your bag is so cool!"],
+["la merienda","noun","afternoon snack","Una tostada para la merienda.","Toast for an afternoon snack."],
+["poco a poco","expression","little by little","Poco a poco, todo se va arreglando.","Little by little, everything is falling into place."],
+["el desahogo","noun","emotional release, venting","Escribir es mi desahogo.","Writing is my release."],
+["la ilusión","noun","excitement, hopeful anticipation","Me hace mucha ilusión mudarme a Madrid.","I'm so excited to move to Madrid."],
+["el mercado","noun","market","Compramos fruta en el mercado.","We buy fruit at the market."],
+["la caña","noun","a small draft beer","¿Unas cañas después del trabajo?","A couple of beers after work?"],
+["sin prisa","expression","without hurry, no rush","Hazlo sin prisa.","Do it with no rush."],
+["el ánimo","noun","spirit, encouragement","¡Ánimo! Tú puedes.","You've got this!"],
+["descansar","verb","to rest","Este fin de semana quiero descansar.","This weekend I want to rest."],
+["el abrazo","noun","hug","Te mando un abrazo fuerte.","Sending you a big hug."],
+["la manta","noun","blanket","Potato duerme con su manta.","Potato sleeps with his blanket."],
+["acogedor/a","adjective","cozy","Nuestro salón es muy acogedor.","Our living room is really cozy."],
+["el perro","noun","dog","Mi perro usa una silla de ruedas.","My dog uses a wheelchair."],
+["la silla de ruedas","noun","wheelchair","La silla de ruedas de Potato es azul.","Potato's wheelchair is blue."],
+["el metro","noun","subway","Cogemos el metro hasta Sol.","We take the metro to Sol."],
+["coger","verb","to take / catch (in Spain)","Voy a coger el autobús.","I'm going to catch the bus."],
+["la pena","noun","shame, pity","¡Qué pena que llueva!","What a shame it's raining!"],
+["merecer la pena","expression","to be worth it","Merece la pena esperar.","It's worth the wait."],
+["el madrileño","noun","person from Madrid","Ya casi somos madrileños.","We're almost Madrileños now."],
+["la siesta","noun","afternoon nap","Una siesta corta y a seguir.","A short nap and back at it."],
+["la consulta","noun","therapy/doctor's office, a consultation","Mi consulta es online.","My practice is online."],
+["sentirse","verb","to feel","Hoy me siento orgullosa de mí.","Today I feel proud of myself."],
+["la calma","noun","calm","Respira, con calma.","Breathe, calmly."],
+["el atardecer","noun","sunset","El atardecer en el Templo de Debod es precioso.","The sunset at the Temple of Debod is beautiful."],
+["precioso/a","adjective","beautiful, lovely","¡Qué día tan precioso!","What a lovely day!"],
+["la mudanza","noun","a move (moving house)","La mudanza es en abril.","The move is in April."],
+["el equipaje","noun","luggage","Tenemos demasiado equipaje.","We have too much luggage."],
+["aprovechar","verb","to make the most of","Hay que aprovechar el sol.","We have to make the most of the sun."],
+["el vermut","noun","vermouth (a Madrid weekend ritual)","Los domingos, vermut a la una.","On Sundays, vermouth at one."],
+["la verbena","noun","neighborhood street festival","En agosto hay verbenas en Lavapiés.","In August there are street festivals in Lavapiés."],
+["el bocadillo","noun","sandwich on a baguette","Un bocadillo de calamares, por favor.","A fried squid sandwich, please."],
+["la vecina","noun","(female) neighbor","Nuestra vecina adora a Potato.","Our neighbor adores Potato."],
+["estar hecho/a polvo","expression","to be wiped out, exhausted","Después del viaje estoy hecha polvo.","After the trip I'm wiped out."],
+["ponerse las pilas","expression","to get your act together","Mañana me pongo las pilas con el papeleo.","Tomorrow I'm getting on top of the paperwork."],
+["el papeleo","noun","paperwork","Tanto papeleo para el visado…","So much paperwork for the visa…"],
+["cuidarse","verb","to take care of yourself","Cuídate mucho.","Take good care of yourself."],
+["la alegría","noun","joy","Qué alegría verte.","What a joy to see you."],
+["valiente","adjective","brave","Fue una decisión valiente.","It was a brave decision."],
+["el hogar","noun","home (the feeling of it)","Madrid ya se siente como hogar.","Madrid already feels like home."]];
+const doy=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);
+let i=doy%W.length,first=true;
+function show(){const w=W[i];document.getElementById('lab').textContent=first?'palabra del día':'otra palabra';
+ document.getElementById('w').innerHTML=w[0]+'<span class="type">'+w[1]+'</span>';document.getElementById('m').textContent=w[2];
+ document.getElementById('e').innerHTML='<b>'+w[3]+'</b><i>'+w[4]+'</i>'}
+show();document.getElementById('nx').onclick=()=>{first=false;i=(i+1+Math.floor(Math.random()*(W.length-1)))%W.length;show()};
+</script></body></html>

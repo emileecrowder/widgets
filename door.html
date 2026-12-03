@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;font-family:'DM Sans',system-ui,sans-serif;overflow:hidden}
+.card{margin:4px;border-radius:24px;background:#E4EFDE;color:#2B5C47;padding:18px 20px 16px;min-height:200px;display:flex;flex-direction:column}
+.lab{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
+h2{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-size:28px;-webkit-text-stroke:.6px #2B5C47;margin-top:4px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.opt{font:500 12px 'DM Sans',sans-serif;color:#2B5C47;background:#fff;border:0;border-radius:99px;padding:7px 12px;cursor:pointer}
+.opt:hover,.opt.on{background:#B1D1A0}
+.out{margin-top:auto;padding-top:12px;display:none}
+.out .go{font-family:'Instrument Serif',serif;font-size:22px;color:#1d3f30}
+.out .go b{font-style:italic;font-weight:400;-webkit-text-stroke:.4px #1d3f30}
+.out .why{font-size:12.5px;margin-top:3px;color:#3f6b57}
+.out .how{font-size:11px;letter-spacing:.06em;margin-top:8px;color:#6b8f7d}
+.back{font:600 11px 'DM Sans',sans-serif;color:#2B5C47;background:none;border:0;cursor:pointer;margin-top:6px;align-self:flex-start;text-decoration:underline}
+@media (max-width:380px){.card{padding:14px}h2{font-size:23px}.opt{font-size:11px;padding:6px 10px}}
+</style></head><body>
+<div class="card"><span class="lab">brain dump door</span><h2>what's going on in there?</h2>
+<div class="opts" id="opts"></div>
+<div class="out" id="out"><div class="go" id="go"></div><div class="why" id="why"></div><div class="how">open brain dumps → new ▾ → pick this template</div><button class="back" id="bk">pick again</button></div></div>
+<script>
+const D=[
+["my head is too loud","blahhh","sort what's in your control from what isn't, then pick one move."],
+["i'm full of feelings","full of feelings","name it, rate it, find it in your body, ask what it needs."],
+["too much to do","priorities","find what's loudest, what can wait, and one small next step."],
+["i did stuff today","ta-da list","give yourself credit, the small mundane things count too."],
+["something isn't working","time to change","notice the cost, then try one small experiment this week."],
+["my space is chaos","walk-around","walk the room and turn what you see into quick wins."],
+["i feel grateful","thankful for things","get specific and say why."],
+["random thought, later","look into later","park it so your brain can let it go."]];
+const o=document.getElementById('opts');
+D.forEach((d,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=d[0];b.onclick=()=>pick(i);o.appendChild(b)});
+function pick(i){o.style.display='none';document.getElementById('out').style.display='block';
+ document.getElementById('go').innerHTML='try <b>'+D[i][1]+'</b>';document.getElementById('why').textContent=D[i][2]}
+document.getElementById('bk').onclick=()=>{o.style.display='flex';document.getElementById('out').style.display='none'};
+</script></body></html>

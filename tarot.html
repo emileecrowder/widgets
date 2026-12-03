@@ -1,0 +1,62 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;font-family:'DM Sans',system-ui,sans-serif;overflow:hidden}
+.card{margin:4px;border-radius:24px;background:#E5EDF7;color:#2F5E8C;padding:16px 18px;min-height:200px;display:flex;gap:16px;align-items:stretch}
+.deck{width:104px;flex:none;perspective:600px;cursor:pointer}
+.flip{position:relative;width:100%;height:168px;transition:transform .7s;transform-style:preserve-3d}
+.deck.open .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.back{background:#2F5E8C;border:5px solid #BFD3EB}
+.front{background:#fff;border:2px solid #BFD3EB;transform:rotateY(180deg);padding:8px;text-align:center}
+.num{font-family:'Instrument Serif',serif;font-size:18px;color:#9DB9DD}
+.cname{font-family:'Instrument Serif',serif;font-style:italic;font-size:19px;line-height:1.05;-webkit-text-stroke:.3px #2F5E8C;margin-top:6px}
+.side{flex:1;display:flex;flex-direction:column}
+.lab{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
+h2{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-size:27px;-webkit-text-stroke:.6px #2F5E8C;margin-top:4px;line-height:1.05}
+.keys{font-size:12px;letter-spacing:.04em;margin-top:6px;color:#5577a0}
+.ask{margin-top:auto;padding-top:10px;border-top:1.5px dashed #9DB9DD;font-family:'Instrument Serif',serif;font-size:19px;line-height:1.2;color:#1f3d5c}
+.hint{font-size:12px;color:#5577a0;margin-top:auto}
+@media (max-width:260px){.card{flex-direction:column;align-items:center;text-align:center;padding:14px}.deck{width:96px}.flip{height:150px}h2{font-size:24px}}
+@media (max-width:380px) and (min-width:261px){.deck{width:84px}.flip{height:136px}.cname{font-size:16px}h2{font-size:22px}.ask{font-size:16px}.card{gap:12px;padding:14px}}
+</style></head><body>
+<div class="card">
+ <div class="deck" id="deck"><div class="flip"><div class="face back" id="backsvg"></div><div class="face front"><div class="num" id="num"></div><div id="art"></div><div class="cname" id="cn"></div></div></div></div>
+ <div class="side"><span class="lab">today's card</span><h2 id="t">tap the card to pull</h2><div class="keys" id="k"></div><div class="hint" id="h">one card, once a day. sit with it for a minute.</div><div class="ask" id="a" style="display:none"></div></div>
+</div>
+<script>
+const C=[
+["the fool","beginnings · trust · a leap","what would i try if i didn't need to know how it ends?"],
+["the magician","focus · skill · making it real","what do i already have that's enough to start?"],
+["the high priestess","intuition · quiet knowing","what does my gut already know that i keep second-guessing?"],
+["the empress","nurture · abundance · softness","where can i let myself receive today instead of give?"],
+["the emperor","structure · boundaries · steadiness","what one boundary would make today feel safer?"],
+["the hierophant","tradition · learning · belonging","which inherited rule am i ready to rewrite for myself?"],
+["the lovers","alignment · choice · connection","what choice today would honor what i actually value?"],
+["the chariot","momentum · willpower · direction","where am i trying to steer two directions at once?"],
+["strength","gentle courage · patience","where can i meet myself with softness instead of force?"],
+["the hermit","solitude · reflection · inner light","what would i hear if i gave myself an hour of quiet?"],
+["wheel of fortune","cycles · change · timing","what season am i in, and what does it ask of me?"],
+["justice","truth · balance · fairness","where am i being harder on myself than i'd be on a client?"],
+["the hanged one","pause · surrender · new view","what if this stuck place is a pause, not a failure?"],
+["death","endings · release · making room","what am i ready to let finish so something new can begin?"],
+["temperance","balance · blending · moderation","what would 'a little of both' look like today?"],
+["the devil","attachment · patterns · old loops","which habit is quietly running me right now?"],
+["the tower","shake-up · truth breaking through","what's been held together that's asking to be rebuilt?"],
+["the star","hope · renewal · healing","what tiny thing gives me hope today?"],
+["the moon","uncertainty · dreams · feelings","what fear is louder in the dark than it is in daylight?"],
+["the sun","joy · warmth · being seen","where can i let myself be fully, playfully me today?"],
+["judgement","awakening · calling · reckoning","what is my life inviting me to say yes to next?"],
+["the world","completion · wholeness · arrival","what have i already come through that deserves celebrating?"]];
+const roman=['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+const d=new Date();const seed=d.getFullYear()*1000+Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
+const idx=((seed*9301+49297)%233280)%22;
+const sun=(c,s)=>{let r='';for(let i=0;i<12;i++){const a=i*Math.PI/6;r+=`<line x1="${20+Math.cos(a)*11}" y1="${20+Math.sin(a)*11}" x2="${20+Math.cos(a)*17}" y2="${20+Math.sin(a)*17}" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`}return `<svg width="${s}" height="${s}" viewBox="0 0 40 40">${r}<circle cx="20" cy="20" r="8" fill="${c}"/></svg>`};
+document.getElementById('backsvg').innerHTML=sun('#BFD3EB',54);
+document.getElementById('art').innerHTML=sun('#9DB9DD',40);
+const c=C[idx];document.getElementById('num').textContent=roman[idx];document.getElementById('cn').textContent=c[0];
+document.getElementById('deck').onclick=()=>{const dk=document.getElementById('deck');if(dk.classList.contains('open'))return;dk.classList.add('open');
+ setTimeout(()=>{document.getElementById('t').textContent=c[0];document.getElementById('k').textContent=c[1];document.getElementById('h').style.display='none';const a=document.getElementById('a');a.textContent=c[2];a.style.display='block'},350)};
+</script></body></html>

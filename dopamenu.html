@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;font-family:'DM Sans',system-ui,sans-serif;overflow:hidden}
+.card{margin:4px;border-radius:24px;background:#F1E8F1;color:#77204A;padding:18px 20px 16px;min-height:200px;display:flex;flex-direction:column}
+.lab{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
+h2{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-size:28px;-webkit-text-stroke:.6px #77204A;margin-top:4px}
+.plate{margin:10px 0;flex:1;display:flex;flex-direction:column;justify-content:center;background:#fff;border-radius:18px;padding:12px 16px;min-height:74px}
+.course{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#b48ab6;font-weight:600}
+.pick{font-family:'Instrument Serif',serif;font-size:21px;line-height:1.15;color:#4a1430;margin-top:2px}
+.spin .pick{filter:blur(.6px);opacity:.6}
+button{align-self:flex-start;font:600 12px 'DM Sans',sans-serif;letter-spacing:.06em;color:#fff;background:#77204A;border:0;border-radius:99px;padding:8px 16px;cursor:pointer}
+button:hover{background:#9c3a6a}
+.row{display:flex;gap:6px;align-items:center}
+.chip{font:600 10.5px 'DM Sans',sans-serif;color:#77204A;background:transparent;border:1.5px solid #D6BED8;border-radius:99px;padding:6px 10px;cursor:pointer}
+.chip.on{background:#D6BED8}
+.row{flex-wrap:wrap}@media (max-width:380px){.card{padding:14px}h2{font-size:23px}.pick{font-size:18px}}
+</style></head><body>
+<div class="card"><span class="lab">my dopamenu</span><h2>what sounds good?</h2>
+<div class="plate" id="plate"><div class="course" id="c">tap spin</div><div class="pick" id="p">let the menu choose for you</div></div>
+<div class="row"><button id="go">spin ✦</button><span class="chip on" data-k="all">all</span><span class="chip" data-k="appetizer">quick</span><span class="chip" data-k="side">pair it</span></div></div>
+<script>
+const M=[
+["appetizer","vacuum the front rug"],
+["appetizer","listen to my “bops” playlist"],
+["appetizer","brain dump in my notes app for 2 minutes"],
+["appetizer","organize my craft drawer"],
+["side","podcast or friends’ voice notes + chores"],
+["side","endel focus music + life/work admin"],
+["side","a tv show + putting away clothes"]];
+const name={appetizer:'appetizer · a quick hit',side:'side · pair it with something boring'};
+let k='all',last=-1;
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');k=c.dataset.k});
+document.getElementById('go').onclick=()=>{const pool=M.map((m,i)=>i).filter(i=>k==='all'||M[i][0]===k);
+ const plate=document.getElementById('plate');plate.classList.add('spin');let n=0;
+ const t=setInterval(()=>{const r=pool[Math.floor(Math.random()*pool.length)];document.getElementById('p').textContent=M[r][1];n++;
+  if(n>12){clearInterval(t);let f;do{f=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&f===last);last=f;
+   plate.classList.remove('spin');document.getElementById('c').textContent=name[M[f][0]];document.getElementById('p').textContent=M[f][1]}},70)};
+</script></body></html>
