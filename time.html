@@ -12,7 +12,9 @@ html,body{background:transparent;font-family:'DM Sans',system-ui,sans-serif;over
 .meta{font-size:11px;opacity:.8;margin-top:2px}
 svg{position:absolute;top:12px;right:12px;width:22px;height:22px}
 .here{outline:2px dashed currentColor;outline-offset:-6px}
-@media (max-width:150px){.time{font-size:32px}.city{font-size:16px}.tile{padding:12px 10px 10px}}
+.time{font-size:clamp(18px,21vw,40px)}.city{font-size:clamp(12px,10vw,19px)}.zone{font-size:clamp(8px,5.5vw,10.5px);letter-spacing:clamp(.04em,1vw,.16em)}
+@media (max-width:170px){.tile{padding:10px 8px;min-height:110px;border-radius:16px}svg{width:16px;height:16px;top:8px;right:8px}.time small{display:block;margin:2px 0 0;font-size:10px}}
+@media (max-width:120px){.meta{display:none}}
 </style></head><body><div id="t"></div>
 <script>
 const Z={
