@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;overflow:hidden}
+.strip{margin:4px;border-radius:18px;padding:10px 20px;display:flex;align-items:center;gap:12px;min-height:58px}
+h1{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-size:34px;line-height:1;-webkit-text-stroke:1px currentColor;white-space:nowrap}
+.line{flex:1;height:0;border-top:2px dashed currentColor;opacity:.35}
+svg{width:22px;height:22px;flex:none}
+</style></head><body><div class="strip" id="s"><h1 id="t"></h1><span class="line"></span><span id="sun"></span></div>
+<script>
+const P={orange:['#FCEAE1','#9A3A12','#EF7A44'],pink:['#FFE7F0','#A3245A','#FF87B4'],purple:['#F1E8F1','#77204A','#C9A3CC'],blue:['#E5EDF7','#2F5E8C','#9DB9DD'],green:['#E4EFDE','#2B5C47','#94BE7E']};
+const q=new URLSearchParams(location.search);const c=P[q.get('c')]||P.green;
+const s=document.getElementById('s');s.style.background=c[0];s.style.color=c[1];
+document.getElementById('t').textContent=q.get('t')||'notepad';
+let r='';for(let i=0;i<12;i++){const a=i*Math.PI/6;r+='<line x1="'+(12+Math.cos(a)*7.5)+'" y1="'+(12+Math.sin(a)*7.5)+'" x2="'+(12+Math.cos(a)*11)+'" y2="'+(12+Math.sin(a)*11)+'" stroke="'+c[2]+'" stroke-width="2" stroke-linecap="round"/>'}
+document.getElementById('sun').innerHTML='<svg viewBox="0 0 24 24">'+r+'<circle cx="12" cy="12" r="5.5" fill="'+c[2]+'"/></svg>';
+</script></body></html>

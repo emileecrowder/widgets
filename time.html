@@ -19,10 +19,10 @@ svg{position:absolute;top:12px;right:12px;width:22px;height:22px}
 <script>
 const Z={
  pacific:{tz:'America/Los_Angeles',zone:'pacific',city:'los angeles',bg:'#FCEAE1',fg:'#9A3A12',sun:'#EF7A44'},
- mountain:{tz:'America/Denver',zone:'mountain',city:'salt lake city',bg:'#FFE7F0',fg:'#A3245A',sun:'#FF87B4'},
- central:{tz:'America/Chicago',zone:'central',city:'dallas',bg:'#F1E8F1',fg:'#77204A',sun:'#C9A3CC'},
- eastern:{tz:'America/New_York',zone:'eastern',city:'new york',bg:'#E5EDF7',fg:'#2F5E8C',sun:'#9DB9DD'},
- madrid:{tz:'Europe/Madrid',zone:'madrid',city:'madrid',bg:'#E4EFDE',fg:'#2B5C47',sun:'#94BE7E'}};
+ mountain:{tz:'America/Denver',zone:'mountain',city:'salt lake city',bg:'#FCEAE1',fg:'#9A3A12',sun:'#EF7A44'},
+ central:{tz:'America/Chicago',zone:'central',city:'dallas',bg:'#FCEAE1',fg:'#9A3A12',sun:'#EF7A44'},
+ eastern:{tz:'America/New_York',zone:'eastern',city:'new york',bg:'#FCEAE1',fg:'#9A3A12',sun:'#EF7A44'},
+ madrid:{tz:'Europe/Madrid',zone:'madrid',city:'madrid',bg:'#FCEAE1',fg:'#9A3A12',sun:'#EF7A44'}};
 const z=Z[new URLSearchParams(location.search).get('z')]||Z.central;
 const sun=c=>{let r='';for(let i=0;i<12;i++){const a=i*Math.PI/6;r+='<line x1="'+(12+Math.cos(a)*7.5)+'" y1="'+(12+Math.sin(a)*7.5)+'" x2="'+(12+Math.cos(a)*11)+'" y2="'+(12+Math.sin(a)*11)+'" stroke="'+c+'" stroke-width="2" stroke-linecap="round"/>'}return '<svg viewBox="0 0 24 24">'+r+'<circle cx="12" cy="12" r="5.5" fill="'+c+'"/></svg>'};
 const moon=c=>'<svg viewBox="0 0 24 24"><path d="M17 15.5A7 7 0 0 1 9.5 5a7.5 7.5 0 1 0 7.5 10.5z" fill="'+c+'"/></svg>';
