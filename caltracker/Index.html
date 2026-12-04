@@ -1,0 +1,303 @@
+<!doctype html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Poppins:wght@300;400;500;600&display=swap">
+<style>
+:root {
+  --bg:#F2EDE2; --surface:#FBF8F1; --sunk:#ECE5D7; --ink:#3D0517; --muted:#6E4A55; --line:rgba(61,5,23,.16); --plum:#008571; --plum-soft:#D5EDE7;
+  --cal:#C2416B; --cal-soft:#FBE4EC; --pro:#2F7A63; --pro-soft:#DDF0E8; --field:var(--sunk);
+  --display:"Lora", Georgia, serif; --body:"Poppins", system-ui, -apple-system, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:#1E1418; --surface:#291D22; --sunk:#231920; --ink:#F2E8EA; --muted:#C7AEB5; --line:rgba(242,232,234,.16); --plum:#5FD1B9; --plum-soft:#1C3A34;
+    --cal:#F08AAB; --cal-soft:#3A2129; --pro:#72CBA9; --pro-soft:#1C3A2F; --field:var(--sunk);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-weight: 300; font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right,0px)) 48px max(16px, env(safe-area-inset-left,0px)); display: flex; flex-direction: column; gap: 18px; }
+
+.day { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.day h1 { font-family: var(--display); font-weight: 400; font-size: clamp(30px,6vw,42px); color: var(--plum); line-height: 1.1; margin: 0; text-align: center; flex: 1; }
+.day h1 small { display: block; font-family: var(--body); font-weight: 500; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--plum); margin-bottom: 4px; }
+.navbtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 1.1rem; cursor: pointer; }
+.navbtn:hover:not(:disabled) { border-color: var(--plum); color: var(--plum); }
+.navbtn:disabled { opacity: .35; cursor: default; }
+
+.totals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.total { border-radius: 18px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.total.cal { background: var(--cal-soft); color: var(--cal); }
+.total.pro { background: var(--pro-soft); color: var(--pro); }
+.total .label { font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+.total .num { font-family: var(--display); font-weight: 400; font-size: clamp(2.6rem, 13vw, 4rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.total .unit { font-size: .9rem; font-weight: 500; opacity: .85; }
+@media (prefers-reduced-motion: no-preference) { .total .num { transition: transform .2s; } .bump { transform: scale(1.06); } }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--field); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+.tabs button { border: 0; background: transparent; color: var(--muted); font: 500 .85rem var(--body); padding: 9px 4px; line-height: 1.2; border-radius: 999px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--plum); color: var(--surface); }
+
+label.f { display: flex; flex-direction: column; gap: 5px; font-size: .82rem; font-weight: 500; color: var(--muted); min-width: 0; }
+input[type=text], input[type=number] { width: 100%; font: 400 1rem var(--body); color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px; }
+input:focus-visible, button:focus-visible { outline: 2px solid var(--plum); outline-offset: 2px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.go { border: 0; border-radius: 999px; padding: 13px; font: 500 1rem var(--body); background: var(--plum); color: var(--surface); cursor: pointer; }
+.go:hover:not(:disabled) { filter: brightness(1.06); }
+.hint { font-size: .82rem; color: var(--muted); margin: 0; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+
+ul.prev { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
+ul.prev button { width: 100%; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 14px; padding: 10px 12px; font: 400 .95rem var(--body); cursor: pointer; }
+ul.prev button:hover { border-color: var(--plum); }
+ul.prev .pn { min-width: 0; overflow-wrap: anywhere; }
+ul.prev .pn small { display: block; font-size: .75rem; color: var(--muted); }
+ul.prev .pv { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+ul.prev .plus { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--pro-soft); color: var(--pro); font-weight: 700; }
+ul.prev .added .plus { background: var(--pro); color: var(--surface); }
+ul.prev .none { color: var(--muted); font-size: .9rem; padding: 12px 4px; }
+
+.list h2 { font-family: var(--display); font-weight: 400; font-size: 1.35rem; color: var(--plum); margin: 0 0 8px; }
+ul.items { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+ul.items li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); }
+ul.items li:first-child { border-top: 0; }
+.iname { min-width: 0; overflow-wrap: anywhere; font-weight: 400; }
+.iname .note { display: block; font-size: .8rem; color: var(--muted); }
+.nums { text-align: right; font-variant-numeric: tabular-nums; font-size: .9rem; white-space: nowrap; }
+.nums b { color: var(--cal); font-weight: 500; }
+.nums span { display: block; color: var(--pro); }
+.del { border: 0; background: transparent; color: var(--muted); font-size: 1.2rem; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; }
+.del:hover { background: var(--field); color: var(--cal); }
+.empty { padding: 22px 16px; text-align: center; color: var(--muted); font-size: .92rem; display: block !important; }
+.sync { font-size: .76rem; color: var(--muted); text-align: center; margin: 0; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="day">
+    <button class="navbtn" id="prev" aria-label="Previous day">‹</button>
+    <h1><small id="dayLabel">Today</small><span id="dateLabel"></span></h1>
+    <button class="navbtn" id="next" aria-label="Next day">›</button>
+  </div>
+
+  <div class="totals">
+    <div class="total cal"><span class="label">Calories</span><span class="num" id="calTotal">0</span><span class="unit">kcal eaten</span></div>
+    <div class="total pro"><span class="label">Protein</span><span class="num" id="proTotal">0</span><span class="unit">grams eaten</span></div>
+  </div>
+
+  <div class="card">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabKnown" aria-selected="true">Enter numbers</button>
+      <button role="tab" id="tabPrev" aria-selected="false">Previous foods</button>
+    </div>
+
+    <form id="knownForm" class="stack">
+      <label class="f">What is it? (optional)<input type="text" id="kName" placeholder="e.g. protein bar" autocomplete="off"></label>
+      <div class="row">
+        <label class="f">Calories<input type="number" id="kCal" inputmode="decimal" min="0" placeholder="0"></label>
+        <label class="f">Protein (g)<input type="number" id="kPro" inputmode="decimal" min="0" placeholder="0"></label>
+      </div>
+      <button class="go" type="submit">Add</button>
+    </form>
+
+    <div id="prevPanel" class="stack" hidden>
+      <label class="f">Search what you've eaten before<input type="text" id="pSearch" placeholder="e.g. latte" autocomplete="off"></label>
+      <ul class="prev" id="prevList"></ul>
+      <p class="hint">Most-eaten first. Tap a food to add it.</p>
+    </div>
+  </div>
+
+  <section class="list">
+    <h2 id="listTitle">Eaten today</h2>
+    <ul class="items" id="items"></ul>
+  </section>
+  <p class="sync" id="sync">Loading your log…</p>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
+  const keyOf = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const todayKey = () => keyOf(new Date());
+  const fmt = n => Math.round(n).toLocaleString();
+  let viewKey = todayKey();
+  let all = [];          // every item ever logged: {date, name, cal, pro, note, id}
+  let pending = 0;
+
+  const call = (fn, ...args) => new Promise((res, rej) =>
+    google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+
+  function setSync() {
+    $("sync").textContent = pending ? "Saving…" : "Saved to your Google Sheet";
+  }
+  function shiftKey(key, delta) {
+    const [y, m, d] = key.split("-").map(Number);
+    return keyOf(new Date(y, m - 1, d + delta));
+  }
+
+  function render() {
+    const [y, m, d] = viewKey.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    const t = todayKey();
+    $("dayLabel").textContent = viewKey === t ? "Today" : viewKey === shiftKey(t, -1) ? "Yesterday" : dt.toLocaleDateString(undefined, { weekday: "long" });
+    $("dateLabel").textContent = dt.toLocaleDateString(undefined, { month: "long", day: "numeric" });
+    $("next").disabled = viewKey >= t;
+    $("listTitle").textContent = viewKey === t ? "Eaten today" : "Eaten that day";
+
+    const items = all.filter(i => i.date === viewKey);
+    setNum($("calTotal"), fmt(items.reduce((s, i) => s + (+i.cal || 0), 0)));
+    setNum($("proTotal"), fmt(items.reduce((s, i) => s + (+i.pro || 0), 0)));
+
+    const ul = $("items");
+    ul.textContent = "";
+    if (!items.length) {
+      const li = document.createElement("li"); li.className = "empty";
+      li.textContent = "Nothing logged yet. Add your first food above.";
+      ul.appendChild(li);
+    }
+    items.forEach(it => {
+      const li = document.createElement("li");
+      const name = document.createElement("div"); name.className = "iname";
+      name.append(it.name || "Food");
+      if (it.note) { const n = document.createElement("span"); n.className = "note"; n.textContent = it.note; name.append(n); }
+      const nums = document.createElement("div"); nums.className = "nums";
+      const b = document.createElement("b"); b.textContent = fmt(it.cal) + " kcal";
+      const s = document.createElement("span"); s.textContent = fmt(it.pro) + " g protein";
+      nums.append(b, s);
+      const del = document.createElement("button"); del.className = "del"; del.type = "button";
+      del.setAttribute("aria-label", "Remove " + (it.name || "item")); del.textContent = "×";
+      del.onclick = () => removeItem(it.id);
+      li.append(name, nums, del);
+      ul.appendChild(li);
+    });
+    if (!$("prevPanel").hidden) renderPrev();
+  }
+
+  function setNum(el, text) {
+    if (el.textContent === text) return;
+    el.textContent = text;
+    el.classList.add("bump");
+    setTimeout(() => el.classList.remove("bump"), 200);
+  }
+
+  function addItem(it) {
+    it.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    it.date = viewKey;
+    all.push(it);
+    render();
+    pending++; setSync();
+    call("addItem", it)
+      .then(() => { pending--; setSync(); })
+      .catch(() => { pending--; all = all.filter(x => x.id !== it.id); render(); $("sync").textContent = "Couldn't save that one. Check your connection and add it again."; });
+  }
+
+  function removeItem(id) {
+    const gone = all.find(x => x.id === id);
+    all = all.filter(x => x.id !== id);
+    render();
+    pending++; setSync();
+    call("deleteItem", id)
+      .then(() => { pending--; setSync(); })
+      .catch(() => { pending--; if (gone) all.push(gone); render(); $("sync").textContent = "Couldn't remove that. Try again."; });
+  }
+
+  // ---- tabs ----
+  function showTab(t) {
+    $("tabKnown").setAttribute("aria-selected", String(t === "k"));
+    $("tabPrev").setAttribute("aria-selected", String(t === "p"));
+    $("knownForm").hidden = t !== "k";
+    $("prevPanel").hidden = t !== "p";
+    if (t === "p") renderPrev();
+    try { localStorage.setItem("cc-tab", t); } catch (e) {}
+  }
+  $("tabKnown").onclick = () => showTab("k");
+  $("tabPrev").onclick = () => showTab("p");
+  try { if (localStorage.getItem("cc-tab") === "p") showTab("p"); } catch (e) {}
+
+  // ---- previous foods ----
+  const histKey = n => String(n || "").trim().toLowerCase().replace(/\s+/g, " ");
+  function history() {
+    const h = new Map();
+    all.forEach(it => {
+      const k = histKey(it.name);
+      if (!k || k === "food") return;
+      const e = h.get(k);
+      if (!e) { h.set(k, { name: it.name, cal: it.cal, pro: it.pro, note: it.note, count: 1, last: it.date }); return; }
+      e.count++;
+      if (it.date >= e.last) { e.last = it.date; e.name = it.name; e.cal = it.cal; e.pro = it.pro; e.note = it.note; }
+    });
+    return h;
+  }
+  function renderPrev() {
+    const h = history();
+    const q = histKey($("pSearch").value);
+    const ul = $("prevList");
+    ul.textContent = "";
+    const list = [...h.entries()]
+      .filter(([k]) => !q || k.includes(q))
+      .sort((a, b) => b[1].count - a[1].count || (b[1].last > a[1].last ? 1 : -1))
+      .slice(0, 40);
+    if (!list.length) {
+      const li = document.createElement("li"); li.className = "none";
+      li.textContent = h.size ? "No match. Try another word, or add it under Enter numbers." : "Foods you log will show up here, so you can add them again in one tap.";
+      ul.appendChild(li);
+      return;
+    }
+    list.forEach(([, e]) => {
+      const li = document.createElement("li");
+      const b = document.createElement("button"); b.type = "button";
+      b.setAttribute("aria-label", "Add " + e.name);
+      const n = document.createElement("span"); n.className = "pn"; n.textContent = e.name;
+      const s = document.createElement("small"); s.textContent = e.count === 1 ? "eaten once" : "eaten " + e.count + " times"; n.append(s);
+      const v = document.createElement("span"); v.className = "pv"; v.textContent = fmt(e.cal) + " kcal · " + fmt(e.pro) + " g";
+      const p = document.createElement("span"); p.className = "plus"; p.textContent = "+";
+      b.append(n, v, p);
+      b.onclick = () => {
+        addItem({ name: e.name, cal: e.cal, pro: e.pro, note: e.note || "" });
+        b.classList.add("added"); p.textContent = "✓";
+      };
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+  $("pSearch").addEventListener("input", renderPrev);
+
+  $("knownForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const cal = parseFloat($("kCal").value) || 0;
+    const pro = parseFloat($("kPro").value) || 0;
+    if (!cal && !pro) { $("kCal").focus(); return; }
+    addItem({ name: $("kName").value.trim() || "Food", cal, pro, note: "" });
+    $("kName").value = ""; $("kCal").value = ""; $("kPro").value = "";
+    $("kName").focus();
+  });
+
+  // ---- day navigation ----
+  $("prev").onclick = () => { viewKey = shiftKey(viewKey, -1); render(); };
+  $("next").onclick = () => { if (viewKey < todayKey()) { viewKey = shiftKey(viewKey, 1); render(); } };
+  let lastToday = todayKey();
+  setInterval(() => { const t = todayKey(); if (t !== lastToday) { if (viewKey === lastToday) viewKey = t; lastToday = t; render(); } }, 60000);
+
+  // ---- load ----
+  render();
+  function load() {
+    call("getAll")
+      .then(rows => { if (!pending) { all = rows || []; render(); setSync(); } })
+      .catch(() => { $("sync").textContent = "Couldn't load your log. Reload to try again."; });
+  }
+  load();
+  // pick up entries made on another device when you come back to this tab
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+})();
+</script>
+</body>
+</html>
