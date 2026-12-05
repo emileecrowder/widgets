@@ -1,7 +1,8 @@
 <!doctype html>
 <html>
 <head>
-<base target="_top">
+<title>Daily Calorie Counter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -134,8 +135,26 @@ ul.items li:first-child { border-top: 0; }
   let all = [];          // every item ever logged: {date, name, cal, pro, note, id}
   let pending = 0;
 
-  const call = (fn, ...args) => new Promise((res, rej) =>
-    google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+  // Talks to the Google Apps Script that saves everything in your Google Sheet.
+  const API = "https://script.google.com/macros/s/AKfycbw0cmODkKmL2LZ8xA6czlFGsGsMJAoWftbsdbEwkr9TVlu1_l05MrR8CCp8ApaQH1pY7Q/exec";
+  let KEY = new URLSearchParams(location.hash.slice(1)).get("k") || "";
+  try { if (KEY) localStorage.setItem("cc-key", KEY); else KEY = localStorage.getItem("cc-key") || ""; } catch (e) {}
+  async function post(body) {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ k: KEY, ...body }) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || "failed");
+    return d;
+  }
+  async function call(fn, arg) {
+    if (fn === "getAll") {
+      const r = await fetch(API + "?k=" + encodeURIComponent(KEY));
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error || "failed");
+      return d.items;
+    }
+    if (fn === "addItem") return post({ action: "add", item: arg });
+    if (fn === "deleteItem") return post({ action: "delete", id: arg });
+  }
 
   function setSync() {
     $("sync").textContent = pending ? "Saving…" : "Saved to your Google Sheet";
