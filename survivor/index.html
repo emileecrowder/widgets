@@ -1,0 +1,357 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Our Survivor Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Poppins:wght@300;400;500;600&display=swap">
+<style>
+/* Layout: a torch-lit tribal-council ledger — season roster on top, a A–E tier board with a not-yet-watched pool below */
+:root{
+  --bg:#F2EDE2; --panel:#FBF8F1; --surface:#FBF8F1; --sunk:#ECE5D7; --ink:#3D0517; --muted:#6E4A55; --line:rgba(61,5,23,.16);
+  --plum:#008571; --plum-soft:#D5EDE7;
+  --torch:#D9891A; --torch-soft:#F6E2BF; --lagoon:#127872; --lagoon-soft:#CBE7E3;
+  --enemy:#B33A3A;
+  --display:"Lora", Georgia, serif;
+  --body:"Poppins", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1E1418; --panel:#291D22; --surface:#291D22; --sunk:#231920; --ink:#F2E8EA; --muted:#C7AEB5; --line:rgba(242,232,234,.16); --plum:#5FD1B9; --plum-soft:#1C3A34;
+  --torch:#F0A53A; --torch-soft:#3A2C14; --lagoon:#4CC2B8; --lagoon-soft:#173A36; --enemy:#E57373; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1E1418; --panel:#291D22; --surface:#291D22; --sunk:#231920; --ink:#F2E8EA; --muted:#C7AEB5; --line:rgba(242,232,234,.16); --plum:#5FD1B9; --plum-soft:#1C3A34;
+  --torch:#F0A53A; --torch-soft:#3A2C14; --lagoon:#4CC2B8; --lagoon-soft:#173A36; --enemy:#E57373; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:300;font-size:15px;line-height:1.55}
+b,strong{font-weight:500}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));padding-block:28px 64px;display:flex;flex-direction:column;gap:40px}
+header{display:flex;flex-direction:column;gap:6px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,6vw,42px);line-height:1.08;margin:0;color:var(--plum);text-wrap:balance}
+h1 span{color:var(--ink);font-style:italic}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(24px,5vw,30px);margin:0;color:var(--plum)}
+.sub{color:var(--muted);margin:0;max-width:60ch}
+.status{font-size:11px;font-weight:500;color:var(--plum);letter-spacing:.14em;text-transform:uppercase}
+section{display:flex;flex-direction:column;gap:14px}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+
+/* Roster table */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.roster{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(200px,1.3fr) repeat(4,minmax(0,1fr));gap:8px;align-items:center;padding:8px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row.head{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--navh));z-index:2;background:var(--panel);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding-block:10px;border-bottom:1px solid var(--line)}
+.row.head .o{color:var(--lagoon)} .row.head .e{color:var(--torch)}
+.season{display:flex;gap:10px;align-items:baseline;min-width:0}
+.num{font-family:var(--display);font-weight:400;font-size:1.35rem;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.title{min-width:0}
+.title a{color:var(--ink);font-weight:500;text-decoration:none;border-bottom:1.5px solid var(--line)}
+.title a:hover,.title a:focus-visible{border-color:var(--plum);color:var(--plum);outline:none}
+.year{font-size:.78rem;color:var(--muted);margin-left:4px;font-variant-numeric:tabular-nums}
+.pick{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pick label{display:none;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.pick input{width:100%;font:inherit;font-size:.9rem;color:var(--ink);background:transparent;border:1px solid transparent;border-bottom-color:var(--line);border-radius:6px;padding:6px 8px}
+.pick input::placeholder{color:var(--muted);opacity:.5}
+.pick input:hover{border-color:var(--line)}
+.pick input:focus{outline:none;border-color:var(--plum);background:var(--bg)}
+.pick.o.bff input:not(:placeholder-shown){background:var(--lagoon-soft)}
+.pick.e.bff input:not(:placeholder-shown){background:var(--torch-soft)}
+.pick.enemy input:not(:placeholder-shown){color:var(--enemy);font-weight:600}
+
+@media (max-width:760px){
+  .row.head{display:none}
+  .row{grid-template-columns:1fr 1fr;padding:14px}
+  .season{grid-column:1/-1}
+  .pick label{display:block}
+  .pick.o label{color:var(--lagoon)} .pick.e label{color:var(--torch)}
+}
+
+/* Tier list */
+:root{--tA:#F08A7E;--tB:#F5B26B;--tC:#F2D36B;--tD:#B9D9A0;--tE:#9DB8E8;--tierInk:#1A1612}
+.board{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px}
+.tier{display:flex;align-items:stretch;border-radius:14px;background:var(--bg);border:1px solid var(--line);overflow:hidden;min-height:64px}
+.tier-label{flex:0 0 132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 6px;text-align:center;font-family:var(--display);font-weight:400;font-size:2rem;line-height:1;color:var(--tierInk);background:var(--tc)}
+.tier-label .td{font-family:var(--body);font-size:.72rem;font-weight:500;line-height:1.2;letter-spacing:0}
+.tier-label.small{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:4px;line-height:1.1}
+.zone{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;padding:8px;list-style:none;margin:0;min-height:64px}
+.chip{display:flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:manipulation;max-width:100%;font-size:.88rem;line-height:1.2}
+.chip:active{cursor:grabbing}
+.chip .sn{font-family:var(--display);font-weight:500;font-size:1rem;min-width:2.4ch;text-align:center;padding:2px 6px;border-radius:999px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.chip .st{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--torch);flex:0 0 auto}
+.chip:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
+.zone:empty::after{content:"drop here";align-self:center;color:var(--muted);opacity:.55;font-size:.8rem;font-style:italic;padding-left:4px}
+#pool .chip{opacity:.85}
+.divider{position:relative;margin:22px 0 14px;border-top:1.5px solid var(--plum)}
+.divider span{position:absolute;left:50%;top:-12px;transform:translateX(-50%);background:var(--panel);padding:0 12px;font-family:var(--body);font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--plum);font-size:11px;white-space:nowrap}
+.pool-wrap{background:transparent;border:0}
+.pool-wrap .zone{padding:2px}
+.sortable-ghost{opacity:.35}
+.sortable-chosen{box-shadow:0 6px 18px rgba(0,0,0,.18);border-color:var(--plum)}
+.count{font-variant-numeric:tabular-nums}
+@media (max-width:480px){.tier{flex-direction:column}.tier-label{flex-basis:auto;flex-direction:row;justify-content:flex-start;gap:10px;padding:6px 10px;font-size:1.5rem}.tier-label .td{font-size:.78rem;text-align:left}.chip{font-size:.82rem}.chip .st{max-width:9.5em}}
+
+/* Season sheet (tap a chip) */
+.sheet-bg{position:fixed;inset:0;background:rgba(10,14,12,.45);z-index:9}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.2);max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.sheet-head{display:flex;align-items:baseline;gap:10px}
+.sheet-head .sn{font-family:var(--display);font-weight:400;font-size:1.6rem;color:var(--plum)}
+.sheet-head h3{margin:0;flex:1;font-family:var(--display);font-weight:400;font-size:1.2rem;min-width:0}
+.sheet-head a{font-size:.85rem;font-weight:500;color:var(--plum)}
+.xbtn{font:inherit;font-size:1.3rem;line-height:1;background:none;border:0;color:var(--muted);cursor:pointer;padding:4px 6px}
+.sheet .lab{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--plum)}
+.tierpick{display:flex;gap:6px;flex-wrap:wrap}
+.tierpick button{font:inherit;font-family:var(--display);font-weight:500;font-size:1.15rem;min-width:44px;padding:6px 12px;border-radius:999px;border:2px solid transparent;background:var(--tc,var(--bg));color:var(--tierInk);cursor:pointer}
+.tierpick button.alt{font-family:var(--body);font-size:.8rem;font-weight:500;background:var(--bg);color:var(--ink);border-color:var(--line)}
+.tierpick button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel) inset}
+.why{width:100%;min-height:84px;font:inherit;font-size:.95rem;line-height:1.45;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;resize:vertical}
+.why:focus{outline:none;border-color:var(--plum)}
+.why::placeholder{color:var(--muted);opacity:.7;font-style:italic}
+
+/* Section switcher + back to top */
+:root{--navh:60px}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:8px;padding-block:10px;margin-block:-24px -16px;height:var(--navh);align-items:center;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;font:inherit;font-family:var(--body);font-weight:500;font-size:.95rem;letter-spacing:0;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tabs button:hover{border-color:var(--plum);color:var(--plum)}
+.tabs button[aria-selected="true"]{background:var(--plum);border-color:var(--plum);color:var(--surface)}
+.tabs button:focus-visible,.totop:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
+.tabs small{font-family:var(--body);font-weight:300;font-size:.75rem;letter-spacing:0;opacity:.7;margin-left:4px}
+.totop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;align-items:center;gap:6px;font:inherit;font-weight:500;font-size:.85rem;padding:10px 16px;border-radius:999px;border:0;background:var(--plum);color:var(--surface);box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}
+.totop[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Orlando <span>&amp;</span> Emilee's<br>Survivor Log</h1>
+    <p class="sub">Who we loved and who we loathed, season by season. Tap a season name to see its cast with photos.</p>
+    <div class="status" id="status">Loading…</div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="tab-seasons" data-tab="seasons" aria-selected="true" aria-controls="seasons">Seasons <small>&amp; picks</small></button>
+    <button type="button" role="tab" id="tab-ranking" data-tab="ranking" aria-selected="false" aria-controls="ranking">Tier list</button>
+  </nav>
+
+  <section id="seasons" role="tabpanel" aria-labelledby="h-roster">
+    <div class="sec-head">
+      <h2 id="h-roster">The Seasons</h2>
+      <div class="legend"><span><b style="background:var(--lagoon)"></b>Orlando</span><span><b style="background:var(--torch)"></b>Emilee</span><span><b style="background:var(--enemy)"></b>Enemy picks show in red</span></div>
+    </div>
+    <div class="roster" id="roster">
+      <div class="row head"><div>Season</div><div class="o">Orlando's BFF</div><div class="o">Orlando's Enemy</div><div class="e">Emilee's BFF</div><div class="e">Emilee's Enemy</div></div>
+    </div>
+  </section>
+
+  <section id="ranking" role="tabpanel" aria-labelledby="h-rank" hidden>
+    <div class="sec-head">
+      <h2 id="h-rank">Our Tier List</h2>
+      <div class="legend"><span>Drag seasons into a tier. Within a tier, put the better one first. Tap any season to add why you love it or don't, or to move it with a tap.</span></div>
+    </div>
+    <div class="board">
+      <div id="tiers"></div>
+      <div class="divider"><span>Haven't watched yet · <span class="count" id="ucount">0</span></span></div>
+      <div class="pool-wrap"><ul class="zone" id="pool" data-zone="pool"></ul></div>
+    </div>
+  </section>
+</div>
+<button type="button" class="totop" id="totop" hidden aria-label="Back to top">↑ Top</button>
+<div class="sheet-bg" id="sheetBg" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" hidden>
+  <div class="sheet-head"><span class="sn" id="shNum"></span><h3 id="shTitle"></h3><a id="shCast" href="#" target="_blank" rel="noopener">cast ↗</a><button type="button" class="xbtn" id="shClose" aria-label="Close">✕</button></div>
+  <div style="display:flex;flex-direction:column;gap:8px"><span class="lab">Tier</span><div class="tierpick" id="tierpick"></div><span id="tdesc" style="font-size:.85rem;color:var(--muted)"></span></div>
+  <label style="display:flex;flex-direction:column;gap:8px" for="why"><span class="lab">Why we love it (or don't)</span><textarea class="why" id="why" maxlength="400" placeholder="the vibe, the villain, the finale, the moment we yelled at the tv…"></textarea></label>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script src="../store.js?v=1"></script>
+<script>
+const W="https://survivor.fandom.com/wiki/";
+const SEASONS=[
+[1,"Borneo",2000],[2,"The Australian Outback",2001],[3,"Africa",2001],[4,"Marquesas",2002],[5,"Thailand",2002],
+[6,"The Amazon",2003],[7,"Pearl Islands",2003],[8,"All-Stars",2004],[9,"Vanuatu",2004],[10,"Palau",2005],
+[11,"Guatemala",2005],[12,"Panama",2006],[13,"Cook Islands",2006],[14,"Fiji",2007],[15,"China",2007],
+[16,"Micronesia",2008],[17,"Gabon",2008],[18,"Tocantins",2009],[19,"Samoa",2009],[20,"Heroes vs. Villains",2010],
+[21,"Nicaragua",2010],[22,"Redemption Island",2011],[23,"South Pacific",2011],[24,"One World",2012],[25,"Philippines",2012],
+[26,"Caramoan",2013],[27,"Blood vs. Water",2013],[28,"Cagayan",2014],[29,"San Juan del Sur",2014],[30,"Worlds Apart",2015],
+[31,"Cambodia",2015],[32,"Kaôh Rōng",2016],[33,"Millennials vs. Gen X",2016],[34,"Game Changers",2017],[35,"Heroes vs. Healers vs. Hustlers",2017],
+[36,"Ghost Island",2018],[37,"David vs. Goliath",2018],[38,"Edge of Extinction",2019],[39,"Island of the Idols",2019],[40,"Winners at War",2020],
+[41,"Survivor 41",2021],[42,"Survivor 42",2022],[43,"Survivor 43",2022],[44,"Survivor 44",2023],[45,"Survivor 45",2023],
+[46,"Survivor 46",2024],[47,"Survivor 47",2024],[48,"Survivor 48",2025],[49,"Survivor 49",2025],[50,"In the Hands of the Fans",2026],
+[51,"Survivor 51",2026]
+];
+const byNum=Object.fromEntries(SEASONS.map(s=>[s[0],s]));
+function link(n,t){return n>=41?W+"Survivor_"+n:W+"Survivor:_"+encodeURIComponent(t.replace(/ /g,"_")).replace(/%3A/g,":");}
+function label(n,t){return n>=41&&n!==50?"Survivor "+n:t;}
+const FIELDS=[["ob","o bff","Orlando's BFF"],["oe","o enemy","Orlando's Enemy"],["eb","e bff","Emilee's BFF"],["ee","e enemy","Emilee's Enemy"]];
+
+const statusEl=document.getElementById("status");
+function setStatus(t){statusEl.textContent=t}
+
+// ---- storage: shared db when available, local fallback otherwise
+let db=null; const LS="survivor-log-v1";
+function lsGet(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}}}
+function lsSet(o){try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
+
+// ---- roster
+const roster=document.getElementById("roster");
+const inputs={};
+SEASONS.forEach(([n,t,y])=>{
+  const row=document.createElement("div");row.className="row";
+  const s=document.createElement("div");s.className="season";
+  s.innerHTML=`<span class="num">${n}</span><span class="title"><a href="${link(n,t)}" target="_blank" rel="noopener">${label(n,t)}</a><span class="year">${y}</span></span>`;
+  row.appendChild(s);
+  inputs[n]={};
+  FIELDS.forEach(([k,cls,lab])=>{
+    const w=document.createElement("div");w.className="pick "+cls;
+    const id=`s${n}-${k}`;
+    w.innerHTML=`<label for="${id}">${lab}</label><input id="${id}" placeholder="—" autocomplete="off" aria-label="Season ${n} ${lab}">`;
+    const inp=w.querySelector("input");
+    inp.addEventListener("input",()=>queueSave(n));
+    inputs[n][k]=inp;row.appendChild(w);
+  });
+  roster.appendChild(row);
+});
+
+const timers={};
+function seasonData(n){const o={};FIELDS.forEach(([k])=>o[k]=inputs[n][k].value.trim());return o}
+function queueSave(n){
+  setStatus("Saving…");clearTimeout(timers[n]);
+  timers[n]=setTimeout(async()=>{
+    const data=seasonData(n);
+    if(db){try{await db.doc("picks/s"+n).set(data);setStatus("Saved")}catch(e){setStatus("Couldn't save — check your connection")}}
+    else{const all=lsGet();all.picks=all.picks||{};all.picks[n]=data;lsSet(all);setStatus("Saved on this device")}
+  },600);
+}
+function applyPicks(n,d){FIELDS.forEach(([k])=>{const inp=inputs[n][k];if(document.activeElement!==inp)inp.value=(d&&d[k])||""})}
+
+// ---- tier list
+const TIERS=["A","B","C","D","E"];
+const TDESC={A:"we loved it & it was novel",B:"entertaining & fun",C:"neutral, but good watching",D:"boring",E:"never want to watch again"};
+const tiersEl=document.getElementById("tiers"),pool=document.getElementById("pool");
+let board={A:[],B:[],C:[],D:[],E:[],place:[]}, unwatched=[], notes={}, dragging=false, openN=null;
+function normalize(b,u){
+  const all=new Set(SEASONS.map(s=>s[0])), out={};
+  [...TIERS,"place"].forEach(k=>out[k]=((b&&b[k])||[]).filter(n=>all.has(n)&&all.delete(n)));
+  u=(u||[]).filter(n=>all.has(n)&&all.delete(n)).concat([...all].sort((a,b)=>a-b));
+  return [out,u];
+}
+function loadRanking(d){
+  d=d||{};let b={};
+  if(d.board){b=Object.assign({},d.board);if(b.S){b.A=(b.S||[]).concat(b.A||[]);delete b.S}if(b.F){b.E=(b.E||[]).concat(b.F||[]);delete b.F}}
+  else if(Array.isArray(d.tiers)) b={place:d.tiers.flatMap(x=>x.s||[])};   // from the old ranked list
+  else if(d.watched) b={place:d.watched};
+  [board,unwatched]=normalize(b,d.unwatched);
+}
+function chip(n){
+  const [num,t]=byNum[n];
+  const li=document.createElement("li");li.className="chip";li.dataset.n=num;li.tabIndex=0;
+  li.setAttribute("role","button");li.setAttribute("aria-label",`Season ${num}, ${label(num,t)}. Tap for notes`);
+  li.innerHTML=`<span class="sn">${num}</span><span class="st">${label(num,t)}</span>${(notes[num]||"").trim()?'<span class="dot" title="Has a note"></span>':""}`;
+  return li;
+}
+let sorts=[];
+const sOpts={group:"seasons",animation:150,delay:120,delayOnTouchOnly:true,ghostClass:"sortable-ghost",chosenClass:"sortable-chosen",
+  onStart(){dragging=true},onEnd(){dragging=false;readDom();commit()}};
+function rowHTML(key,lab,small){
+  return `<div class="tier" style="--tc:var(--t${key==="place"?"C":key})"><div class="tier-label${small?" small":""}"${key==="place"?' style="background:var(--line);color:var(--ink)"':""}>${lab}${TDESC[key]?`<span class="td">${TDESC[key]}</span>`:""}</div><ul class="zone" data-zone="${key}"></ul></div>`;
+}
+function renderRanking(){
+  sorts.forEach(s=>s.destroy());sorts=[];
+  let html=TIERS.map(k=>rowHTML(k,k)).join("");
+  if(board.place.length) html+=rowHTML("place","Watched, not placed",true);
+  tiersEl.innerHTML=html;
+  tiersEl.querySelectorAll(".zone").forEach(z=>z.replaceChildren(...board[z.dataset.zone].map(chip)));
+  pool.replaceChildren(...unwatched.map(chip));
+  document.getElementById("ucount").textContent=unwatched.length;
+  if(window.Sortable){[...tiersEl.querySelectorAll(".zone"),pool].forEach(z=>sorts.push(Sortable.create(z,sOpts)))}
+}
+function readDom(){
+  const b={};
+  tiersEl.querySelectorAll(".zone").forEach(z=>b[z.dataset.zone]=[...z.querySelectorAll(".chip")].map(c=>+c.dataset.n));
+  [board,unwatched]=normalize(b,[...pool.querySelectorAll(".chip")].map(c=>+c.dataset.n));
+}
+function commit(){renderRanking();saveRanking()}
+async function saveRanking(){
+  const o={board,unwatched};setStatus("Saving…");
+  if(db){try{await db.doc("ranking/main").set(o);setStatus("Saved")}catch(e){setStatus("Couldn't save — check your connection")}}
+  else{const all=lsGet();all.ranking=o;lsSet(all);setStatus("Saved on this device")}
+}
+function whereIs(n){for(const k of [...TIERS,"place"])if(board[k].includes(n))return k;return "pool"}
+function moveTo(n,dest){
+  [...TIERS,"place"].forEach(k=>board[k]=board[k].filter(x=>x!==n));unwatched=unwatched.filter(x=>x!==n);
+  if(dest==="pool"){unwatched.push(n);unwatched.sort((a,b)=>a-b)}else board[dest].push(n);
+  commit();
+}
+
+// ---- season sheet: notes + tap-to-move
+const sheet=document.getElementById("sheet"),sheetBg=document.getElementById("sheetBg");
+function renderPick(n){
+  const cur=whereIs(n);
+  document.getElementById("tierpick").innerHTML=TIERS.map(k=>`<button type="button" data-move="${k}" style="--tc:var(--t${k})" aria-pressed="${cur===k}" title="${TDESC[k]}">${k}</button>`).join("")+
+    `<button type="button" class="alt" data-move="pool" aria-pressed="${cur==="pool"}">Not watched</button>`;
+  document.getElementById("tdesc").textContent=TDESC[cur]?cur+" = "+TDESC[cur]:cur==="pool"?"Not watched yet":"Not placed in a tier yet";
+}
+function openSheet(n){
+  openN=n;const [num,t,y]=byNum[n];
+  document.getElementById("shNum").textContent=num;
+  document.getElementById("shTitle").textContent=label(num,t)+" ("+y+")";
+  document.getElementById("shCast").href=link(num,t);
+  document.getElementById("why").value=notes[num]||"";
+  renderPick(n);sheet.hidden=false;sheetBg.hidden=false;
+  document.getElementById("why").focus({preventScroll:true});
+}
+function closeSheet(){sheet.hidden=true;sheetBg.hidden=true;const n=openN;openN=null;flushNote(n);
+  const c=document.querySelector(`.chip[data-n="${n}"]`);if(c)c.focus({preventScroll:true});renderRanking()}
+document.getElementById("ranking").addEventListener("click",e=>{const c=e.target.closest(".chip");if(c&&!dragging)openSheet(+c.dataset.n)});
+document.getElementById("ranking").addEventListener("keydown",e=>{const c=e.target.closest(".chip");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openSheet(+c.dataset.n)}});
+document.getElementById("shClose").addEventListener("click",closeSheet);
+sheetBg.addEventListener("click",closeSheet);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sheet.hidden)closeSheet()});
+document.getElementById("tierpick").addEventListener("click",e=>{const b=e.target.closest("[data-move]");if(!b||openN==null)return;moveTo(openN,b.dataset.move);renderPick(openN)});
+let noteTimer=null;
+document.getElementById("why").addEventListener("input",e=>{if(openN==null)return;notes[openN]=e.target.value;setStatus("Saving…");clearTimeout(noteTimer);const n=openN;noteTimer=setTimeout(()=>saveNote(n),600)});
+function flushNote(n){if(n==null)return;if(noteTimer){clearTimeout(noteTimer);noteTimer=null;saveNote(n)}}
+async function saveNote(n){
+  const text=(notes[n]||"").trim();
+  if(db){try{await db.doc("notes/s"+n).set({text});setStatus("Saved")}catch(err){setStatus("Couldn't save — check your connection")}}
+  else{const all=lsGet();all.notes=all.notes||{};all.notes[n]=text;lsSet(all);setStatus("Saved on this device")}
+}
+function applyNote(n,text){if(openN===n)return;notes[n]=text||""}
+
+// ---- section switcher + back to top
+const TABS=["seasons","ranking"];
+function showTab(t,scroll){
+  TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;document.getElementById("tab-"+x).setAttribute("aria-selected",x===t)});
+  try{history.replaceState(null,"","#"+t)}catch(e){}
+  if(scroll){const nav=document.querySelector(".tabs");if(window.scrollY>nav.offsetTop)window.scrollTo({top:nav.offsetTop,behavior:"auto"})}
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab,true)));
+try{const h=(location.hash||"").slice(1);if(TABS.includes(h))showTab(h,false)}catch(e){}
+const totop=document.getElementById("totop");
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+totop.addEventListener("click",()=>window.scrollTo({top:0,behavior:reduce?"auto":"smooth"}));
+function onScroll(){totop.hidden=window.scrollY<500}
+window.addEventListener("scroll",onScroll,{passive:true});onScroll();
+
+// initial paint from local data so the page is complete at rest
+(function(){const all=lsGet();notes=Object.assign({},all.notes||{});loadRanking(all.ranking);renderRanking();
+  if(all.picks)Object.entries(all.picks).forEach(([n,d])=>applyPicks(+n,d));setStatus("Ready")})();
+
+// connect shared storage
+(async()=>{
+  try{db=window.makeStore?makeStore("survivor"):null;if(db)await db.ready()}catch(e){db=null}
+  if(!db){setStatus("Saving on this device");return}
+  setStatus("Synced");
+  db.collection("picks").onSnapshot(snap=>{
+    snap.docs.forEach(d=>{const n=+d.id.slice(1);if(byNum[n])applyPicks(n,d.data())});
+  },()=>setStatus("Sync paused — refresh to reconnect"));
+  db.doc("ranking/main").onSnapshot(snap=>{
+    if(dragging)return;
+    if(snap.exists&&!snap.metadata.hasPendingWrites){loadRanking(snap.data());renderRanking()}
+  },()=>setStatus("Sync paused — refresh to reconnect"));
+  db.collection("notes").onSnapshot(snap=>{
+    snap.docs.forEach(d=>{const n=+d.id.slice(1);if(byNum[n])applyNote(n,(d.data()||{}).text)});if(!dragging&&openN==null)renderRanking();
+  },()=>{});
+})();
+</script>
+
+</body></html>
